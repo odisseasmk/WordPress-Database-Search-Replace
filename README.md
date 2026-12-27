@@ -2,6 +2,10 @@
 
 A PHP tool that safely updates the domain name throughout a WordPress database. Ideal for migrating sites from staging to production, changing from HTTP to HTTPS, or moving between domains.
 
+## Start here
+
+Use the command line for a migration when you have shell access. Back up the database, run a dry run, and check the reported changes before applying them. The browser interface is available for hosts where you can upload files. Remove it immediately after use.
+
 ## Features
 
 - **Serialized data safe** — Correctly handles PHP serialized data in `wp_options`, post meta, and other tables (WordPress stores URLs in serialized format)
@@ -20,7 +24,7 @@ A PHP tool that safely updates the domain name throughout a WordPress database. 
 ### Option A: Browser (upload folder)
 
 1. Download the repo and extract it. **Upload only the `search-replace` folder** to your WordPress site (e.g. as `search-replace` subfolder)
-2. Edit `config.php` and set a unique `SECRET_KEY` (default is `my-secret-key`)
+2. Edit `config.php` and set a unique `SECRET_KEY` before uploading the tool
 3. Visit `https://yoursite.com/search-replace/` in your browser
 4. Enter the secret key to access the tool
 5. **Delete the folder after use** for security
@@ -111,3 +115,7 @@ php wp-domain-replace.php --old=staging.mysite.com --new=mysite.com
 - **Browser:** Set a strong `SECRET_KEY` in `config.php` and delete the folder after use
 - **CLI:** Run from command line only; delete or move the script after use on production
 - Uses your existing `wp-config.php` credentials (no additional config needed)
+
+## License
+
+[GNU General Public License v3.0](LICENSE).
