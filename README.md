@@ -1,6 +1,6 @@
 # WordPress Database Domain Search & Replace
 
-A PHP tool that safely updates the domain name throughout a WordPress database. Ideal for migrating sites from staging to production, changing from HTTP to HTTPS, or moving between domains.
+A PHP tool for replacing domain names across a WordPress database during a site migration. It scans the database selected by `wp-config.php`, including tables outside the WordPress prefix.
 
 ## Start here
 
@@ -8,23 +8,23 @@ Use the command line for a migration when you have shell access. Back up the dat
 
 ## Features
 
-- **Serialized data safe** — Correctly handles PHP serialized data in `wp_options`, post meta, and other tables (WordPress stores URLs in serialized format)
-- **Protocol-aware** — Replaces both `http://` and `https://` variants
-- **Dry run mode** — Preview all changes before applying
+- The scripts process PHP serialized values recursively and serialize them again after replacement.
+- A bare domain replacement preserves each URL’s scheme. For example, `http://oldsite.com` becomes `http://newsite.com`. Bare matches can also occur in email addresses and longer strings.
+- Dry runs report counts of changed column values per table. Check a database copy if you need to inspect individual replacements.
 - **CLI or browser** — Use from command line or via web interface
 
 ## Requirements
 
 - PHP 7.4 or higher with the `mysqli` extension
 - MySQL/MariaDB database access
-- WordPress installation with `wp-config.php`
+- A readable `wp-config.php` with quoted literal definitions for `DB_NAME`, `DB_USER`, `DB_PASSWORD` and the database host. The scripts parse the file as text.
 
 ## Installation
 
 ### Option A: Browser (upload folder)
 
-1. Download the repo and extract it. **Upload only the `search-replace` folder** to your WordPress site (e.g. as `search-replace` subfolder)
-2. Edit `config.php` and set a unique `SECRET_KEY` before uploading the tool
+1. Extract the repository locally. Edit `search-replace/config.php` and set a unique `SECRET_KEY`.
+2. Upload only the `search-replace` folder directly under your WordPress root.
 3. Visit `https://yoursite.com/search-replace/` in your browser
 4. Enter the secret key to access the tool
 5. **Delete the folder after use** for security
@@ -48,6 +48,8 @@ php wp-domain-replace.php --old=oldsite.com --new=newsite.com
 php wp-domain-replace.php
 ```
 
+If either domain is missing, the CLI prompts for both and asks whether to run a preview. Answer `y` for a dry run even if you supplied `--dry-run`. Pressing Enter at that prompt selects live mode.
+
 ### Option 3: Dry run (preview without changes)
 
 ```bash
@@ -66,7 +68,7 @@ php wp-domain-replace.php --wp-path=/path/to/wordpress --old=localhost --new=exa
 |--------|-------------|
 | `--old=DOMAIN` | Domain to find (e.g., `oldsite.com` or `localhost/wp`) |
 | `--new=DOMAIN` | Domain to replace with |
-| `--dry-run` | Preview changes without modifying the database |
+| `--dry-run` | Report counts without modifying the database |
 | `--wp-path=PATH` | Path to WordPress root (automatic lookup checks the script directory’s parent and grandparent) |
 | `--skip-tables=` | Comma-separated list of tables to skip |
 | `--help` | Show usage help |
@@ -79,7 +81,7 @@ php wp-domain-replace.php --wp-path=/path/to/wordpress --old=localhost --new=exa
 
 ## What gets updated
 
-The script searches and replaces across all database tables, including:
+The script examines supported text and blob columns across the selected database. When a table lacks a primary key, matching duplicate rows can be ambiguous. Use the CLI’s `--skip-tables` option to exclude tables you intend to handle separately. Common targets include the following.
 
 - `wp_options` — `siteurl`, `home`, and other option values
 - `wp_posts` — Post content, excerpts, GUIDs
@@ -90,8 +92,8 @@ The script searches and replaces across all database tables, including:
 ## Example workflow (browser)
 
 1. Backup your database
-2. Upload the `search-replace` folder to `yoursite.com/search-replace/`
-3. Set `SECRET_KEY` in `config.php`
+2. Set `SECRET_KEY` in `config.php` locally.
+3. Upload the configured folder to `yoursite.com/search-replace/`.
 4. Visit the URL, enter your key
 5. Enter old/new domains, keep "Dry run" checked, click Run
 6. Review the preview, then uncheck "Dry run" and run again to apply
