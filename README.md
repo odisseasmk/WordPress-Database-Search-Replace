@@ -15,7 +15,7 @@ Use the command line for a migration when you have shell access. Back up the dat
 
 ## Requirements
 
-- PHP 7.4 or higher
+- PHP 7.4 or higher with the `mysqli` extension
 - MySQL/MariaDB database access
 - WordPress installation with `wp-config.php`
 
@@ -31,9 +31,8 @@ Use the command line for a migration when you have shell access. Back up the dat
 
 ### Option B: Command line
 
-1. Copy `wp-domain-replace.php` to your WordPress root directory, or
-2. Run from the search-replace folder: `php wp-domain-replace.php` (uses parent dir for wp-config), or
-3. Use `--wp-path` to point to your WordPress folder
+1. If the script is in `search-replace/` directly under your WordPress root, run `php wp-domain-replace.php` from that folder.
+2. If the script is in the WordPress root or any other location, pass `--wp-path=/path/to/wordpress` explicitly. The automatic lookup checks the parent and grandparent of the script’s directory.
 
 ## Usage
 
@@ -68,7 +67,7 @@ php wp-domain-replace.php --wp-path=/path/to/wordpress --old=localhost --new=exa
 | `--old=DOMAIN` | Domain to find (e.g., `oldsite.com` or `localhost/wp`) |
 | `--new=DOMAIN` | Domain to replace with |
 | `--dry-run` | Preview changes without modifying the database |
-| `--wp-path=PATH` | Path to WordPress root (default: parent of script directory) |
+| `--wp-path=PATH` | Path to WordPress root (automatic lookup checks the script directory’s parent and grandparent) |
 | `--skip-tables=` | Comma-separated list of tables to skip |
 | `--help` | Show usage help |
 
